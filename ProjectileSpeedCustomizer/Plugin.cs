@@ -1,4 +1,5 @@
-﻿using System.Reflection;
+﻿using System.Globalization;
+using System.Reflection;
 using BepInEx;
 using BepInEx.Configuration;
 using BepInEx.Logging;
@@ -27,7 +28,7 @@ public class Plugin : BaseUnityPlugin
         
         Assembly = Assembly.GetExecutingAssembly();
 
-        var acceptableValues = new AcceptableValueRange<float>(0.1f, 5f);
+        var acceptableValues = new InternationalAcceptableValueRange(0.1f, 5f);
         
         // Cobra projectiles
         RevolverProjectile = Config.Bind("Cobra", "Revolver Projectile Speed Multiplier", 1f,
@@ -53,4 +54,15 @@ public class Plugin : BaseUnityPlugin
         
         Logger.LogInfo($"Plugin {MyPluginInfo.PLUGIN_GUID} is loaded!");
     }
+
+    private class InternationalAcceptableValueRange(float minValue, float maxValue)
+        : AcceptableValueRange<float>(minValue, maxValue)
+    {
+        public override string ToDescriptionString()
+        {
+            string minText = MinValue.ToString("0.0", CultureInfo.InvariantCulture);
+            string maxText = MinValue.ToString("0.0", CultureInfo.InvariantCulture);
+            return $"# Acceptable value range: From {minText} to {maxText}";
+        }
+    } 
 }
