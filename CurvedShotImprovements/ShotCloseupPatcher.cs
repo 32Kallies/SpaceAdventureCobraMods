@@ -73,7 +73,7 @@ public static class ShotCloseupPatcher
     private static void UpdatePossiblePictures()
     {
         var controller = VignetteController.Instance;
-        controller.Init(); // NECESSARY to build the dictionary
+        controller.Init(); // NECESSARY to build the NameToVignette dictionary
         
         CloseupPictures.Clear();
         if (Plugin.UseExistingPicture0.Value) CloseupPictures.Add(new CloseupPicture("GuidedShot0", false)); 
@@ -90,10 +90,9 @@ public static class ShotCloseupPatcher
             if (fileName.Equals("references", StringComparison.OrdinalIgnoreCase)) continue;
             // register
             string name = "GuidedShot" + customIndex;
-            var customPicture = new CloseupPicture(name, fileName.ToLower().EndsWith("left"));
+            var customPicture = new CloseupPicture(name, fileName.ToLowerInvariant().EndsWith("left"));
             if (!customPicture.LoadCustom(customImagePath)) continue;
             VignetteController.Vignette customVignette = customPicture.GetCustomVignetteObject(controller);
-            // controller.vignettes.Add(customVignette);
             controller.NameToVignette[name] = customVignette;
             CloseupPictures.Add(customPicture);
             customIndex++;

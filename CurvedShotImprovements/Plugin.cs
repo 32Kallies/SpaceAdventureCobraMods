@@ -17,17 +17,19 @@ public class Plugin : BaseUnityPlugin
     
     internal static Texture2D NewProjectileHitTexture { get; private set; }
     internal static ConfigEntry<int> NumberOfEnemiesForCloseupPicture { get; private set; }
-    internal static ConfigEntry<bool> UseExistingPicture0 { get; private set; }
-    internal static ConfigEntry<bool> UseExistingPicture1 { get; private set; }
-    internal static ConfigEntry<bool> UseExistingPicture2 { get; private set; }
+    internal static ConfigEntry<bool> UseExistingPicture0 { get; private set; } // squinting close-up
+    internal static ConfigEntry<bool> UseExistingPicture1 { get; private set; } // cigar close-up
+    internal static ConfigEntry<bool> UseExistingPicture2 { get; private set; } // shooting
     internal static string CustomCloseUpShotsPath { get; private set; }
+    
+    internal static Assembly Assembly { get; private set; }
     
     private void Awake()
     {
         Logger = base.Logger;
 
-        var assembly = Assembly.GetExecutingAssembly();
-        Harmony.CreateAndPatchAll(assembly);
+        Assembly = Assembly.GetExecutingAssembly();
+        Harmony.CreateAndPatchAll(Assembly);
 
         LoadTextures();
 
@@ -38,7 +40,7 @@ public class Plugin : BaseUnityPlugin
         UseExistingPicture2 = Config.Bind("Pictures", "Enable picture 3: shooting to right", true);
 
         CustomCloseUpShotsPath = Path.Combine(
-            Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location), "CustomCloseupShots");
+            Path.GetDirectoryName(Assembly.Location), "CustomCloseupShots");
         if (!Directory.Exists(CustomCloseUpShotsPath))
             Directory.CreateDirectory(CustomCloseUpShotsPath);
         
@@ -47,7 +49,7 @@ public class Plugin : BaseUnityPlugin
 
     private void LoadTextures()
     {
-        var modFolder = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
+        var modFolder = Path.GetDirectoryName(Assembly.Location);
         var planetFilePath = Path.Combine(modFolder, "Assets", "CurvedShotHitParticle.png");
 
         byte[] fileData = File.ReadAllBytes(planetFilePath);
