@@ -10,14 +10,14 @@ namespace CurvedShotImprovements;
 [HarmonyPatch(nameof(GuidedProjectile.OnTrigger))]
 public static class CurveShotHitParticlePatch
 {
-    private static float CurvedShotDepth = 0.7f;
-    private static float InwardPercent = 0.4f;
-    private static float TowardsCamera = 0.35f;
-    private static float InitialSizeMultiplier = 0.2f;
-    private static float PeakSizeMultiplier = 1.3f;
+    private static float CurvedShotDepth = 0.5f;
+    private static float InwardPercent = 0.2f;
+    private static float TowardsCamera = 0.05f;
+    private static float InitialSizeMultiplier = 0.4f;
+    private static float PeakSizeMultiplier = 1.1f;
     private static float SizeSpikeDuration = 0.05f;
-    private static float Size = 0.55f;
-    private static Color Color = new Color(7, 4, 4, 1.00f);
+    private static float Size = 0.6f;
+    private static Color Color = new Color(5, 4, 4, 1.00f);
 
     private const float FadeOutDelay = 0.8f;
     private const float FadeOutDuration = 0.5f;
@@ -48,11 +48,11 @@ public static class CurveShotHitParticlePatch
                 return;
         }
         
-        Vector3 particlePosition = Vector3.Lerp(projectile.transform.position + projectile.Direction.normalized * CurvedShotDepth, other.transform.position, InwardPercent);
+        Vector3 particlePosition = Vector3.Lerp(projectile.transform.position + projectile.Direction.normalized * CurvedShotDepth, other.bounds.center, InwardPercent);
         var camera = CameraController.Instance;
         if (camera != null)
             particlePosition -= camera.transform.forward * TowardsCamera;
-        CreateParticleSystem(projectile, other.transform, particlePosition);
+        CreateParticleSystem(projectile, null, particlePosition);
     }
     
     public static void CreateParticleSystem(GuidedProjectile projectile, Transform parent, Vector3 position)
@@ -60,6 +60,7 @@ public static class CurveShotHitParticlePatch
         GameObject go = new GameObject("CurveShotHitEffectParticle");
         go.transform.parent = parent;
         go.transform.position = position;
+        go.layer = 5; // 5 is the UI layer which allows for this to render on top of everything
 
         ParticleSystem ps = go.AddComponent<ParticleSystem>();
 
@@ -120,12 +121,6 @@ public static class CurveShotHitParticlePatch
         material.SetTexture("Texture2D_5A7AC28A", Plugin.NewProjectileHitTexture);
         material.SetColor("Color_D9B06DDF", Color);
         renderer.material = material;
-        /*
-        foreach (var vector in material.GetPropertyNames(MaterialPropertyType.Vector))
-        {
-            Plugin.Logger.LogInfo($"VECTOR '{vector}': {material.GetVector(vector)}");
-        }
-        */
 
         ps.Play();
 
