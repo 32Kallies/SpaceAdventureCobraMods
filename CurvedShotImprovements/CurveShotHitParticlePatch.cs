@@ -120,6 +120,7 @@ public static class CurveShotHitParticlePatch
         var material = new Material(projectile.particles.GetComponent<Renderer>().sharedMaterial);
         material.SetTexture("Texture2D_5A7AC28A", Plugin.NewProjectileHitTexture);
         material.SetColor("Color_D9B06DDF", Color);
+        material.renderQueue = 3000;
         renderer.material = material;
 
         ps.Play();
