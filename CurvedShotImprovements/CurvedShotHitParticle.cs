@@ -18,12 +18,12 @@ public static class CurvedShotHitParticle
     private static readonly int ParticleTextureProperty = Shader.PropertyToID("Texture2D_5A7AC28A");
     private static readonly int ParticleColorProperty = Shader.PropertyToID("Color_D9B06DDF");
 
-    public static void CreateParticleSystem(GuidedProjectile projectile, Transform parent, Vector3 position)
+    public static void CreateParticleSystem(GuidedProjectile projectile, Transform parent, Vector3 position, bool inFront)
     {
         var gameObject = new GameObject("CurveShotHitEffectParticle");
         gameObject.transform.parent = parent;
         gameObject.transform.position = position;
-        gameObject.layer = 5; // 5 is the UI layer which allows for this to render on top of everything
+        if (inFront) gameObject.layer = 5; // 5 is the UI layer which allows for this to render on top of everything
 
         ParticleSystem ps = gameObject.AddComponent<ParticleSystem>();
 
@@ -83,7 +83,7 @@ public static class CurvedShotHitParticle
         var material = new Material(projectile.particles.GetComponent<Renderer>().sharedMaterial);
         material.SetTexture(ParticleTextureProperty, Plugin.NewProjectileHitTexture);
         material.SetColor(ParticleColorProperty, _color);
-        material.renderQueue = 3000;
+        if (inFront) material.renderQueue = 3000; // this puts it BEHIND the UI
         renderer.material = material;
 
         ps.Play();

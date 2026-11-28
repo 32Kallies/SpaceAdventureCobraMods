@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using System.Reflection.Emit;
 using HarmonyLib;
@@ -8,11 +9,18 @@ namespace CurvedShotImprovements;
 
 [HarmonyPatch(typeof(GuidedProjectile))]
 [HarmonyPatch(nameof(GuidedProjectile.OnTrigger))]
-public static class CurveShotHitParticlePatch
+public static class CurvedShotHitParticlePatch
 {
     private static float CurvedShotDepth = 0.3f;
     private static float InwardPercent = 0.2f;
     private static float TowardsCamera = 0.05f;
+    private static float ExitShotDelay = 0.075f;
+
+    // bones matching this will have an exit particle as well
+    private static readonly HashSet<string> PenetrableBones =
+    [
+        "forearm_L", "forearm_R", "torso", "hips", "arm_R", "arm_L"
+    ];
     
     [UsedImplicitly]
     private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
@@ -24,7 +32,7 @@ public static class CurveShotHitParticlePatch
             .Advance(1)
             .InsertAndAdvance(new CodeInstruction(OpCodes.Ldarg_0))
             .InsertAndAdvance(new CodeInstruction(OpCodes.Ldarg_1))
-            .Insert(CodeInstruction.Call(typeof(CurveShotHitParticlePatch), nameof(CreateHitEffectParticle)))
+            .Insert(CodeInstruction.Call(typeof(CurvedShotHitParticlePatch), nameof(CreateHitEffectParticle)))
             .InstructionEnumeration();
     }
 
@@ -59,6 +67,19 @@ public static class CurveShotHitParticlePatch
         if (camera != null)
             particlePosition -= camera.transform.forward * TowardsCamera;
         
-        CurvedShotHitParticle.CreateParticleSystem(projectile, null, particlePosition);
+        CurvedShotHitParticle.CreateParticleSystem(projectile, null, particlePosition, true);
+
+        if (PenetrableBones.Contains(other.gameObject.name))
+        {
+            projectile.StartCoroutine(SpawnExitParticle(projectile));
+        }
+    }
+
+    private static IEnumerator SpawnExitParticle(GuidedProjectile projectile)
+    {
+        yield return new WaitForSecondsRealtime(ExitShotDelay);
+        if (projectile == null) yield break;
+        var spawnPosition = projectile.transform.position;
+        CurvedShotHitParticle.CreateParticleSystem(projectile, null, spawnPosition, false);
     }
 }
