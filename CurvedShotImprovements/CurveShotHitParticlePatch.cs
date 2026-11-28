@@ -26,7 +26,7 @@ public static class CurveShotHitParticlePatch
     private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
     {
         return new CodeMatcher(instructions)
-            .MatchForward(true, 
+            .MatchForward(true,
                 new CodeMatch(OpCodes.Ldarg_0), new CodeMatch(OpCodes.Ldloc_0),
                 new CodeMatch(OpCodes.Call), new CodeMatch(OpCodes.Brtrue))
             .Advance(1)
@@ -39,16 +39,27 @@ public static class CurveShotHitParticlePatch
     private static void CreateHitEffectParticle(GuidedProjectile projectile, Collider other)
     {
         // Plugin.Logger.LogInfo("OTHER " + other.gameObject);
-        
+
+        Vector3 centerPosition;
         var nmi = other.GetComponentInParent<Nmi>();
         if (nmi == null)
         {
             var nmiBasic = other.GetComponentInParent<NmiBasic>();
             if (nmiBasic == null)
+            {
                 return;
+            }
+
+            centerPosition = nmiBasic.GetCenter();
         }
-        
-        Vector3 particlePosition = Vector3.Lerp(projectile.transform.position + projectile.Direction.normalized * CurvedShotDepth, other.bounds.center, InwardPercent);
+        else
+        {
+            centerPosition = nmi.GetCenter();
+        }
+
+        var insidePosition = projectile.transform.position + projectile.Direction.normalized * CurvedShotDepth;
+        // (the center position *used to* be other.bounds.center)
+        Vector3 particlePosition = Vector3.Lerp(insidePosition, centerPosition, InwardPercent);
         var camera = CameraController.Instance;
         if (camera != null)
             particlePosition -= camera.transform.forward * TowardsCamera;
