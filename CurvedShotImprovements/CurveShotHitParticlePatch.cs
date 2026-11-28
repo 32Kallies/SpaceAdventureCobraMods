@@ -17,7 +17,7 @@ public static class CurveShotHitParticlePatch
     private static float PeakSizeMultiplier = 1.1f;
     private static float SizeSpikeDuration = 0.05f;
     private static float Size = 0.6f;
-    private static Color Color = new Color(5, 4, 4, 1.00f);
+    private static Color Color = new(5, 4, 4, 1.00f);
 
     private const float FadeOutDelay = 0.8f;
     private const float FadeOutDuration = 0.5f;
