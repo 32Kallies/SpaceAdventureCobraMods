@@ -10,7 +10,7 @@ namespace CurvedShotImprovements;
 [HarmonyPatch(nameof(GuidedProjectile.OnTrigger))]
 public static class CurveShotHitParticlePatch
 {
-    private static float CurvedShotDepth = 0.5f;
+    private static float CurvedShotDepth = 0.3f;
     private static float InwardPercent = 0.2f;
     private static float TowardsCamera = 0.05f;
     private static float InitialSizeMultiplier = 0.4f;
