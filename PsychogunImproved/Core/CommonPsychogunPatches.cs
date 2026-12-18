@@ -1,6 +1,7 @@
 ﻿using HarmonyLib;
 using PsychogunImproved.Behaviour;
 using PsychogunImproved.ChargedShot;
+using PsychogunImproved.NormalShotVisualChange;
 using UnityEngine;
 
 namespace PsychogunImproved.Core;
@@ -73,11 +74,13 @@ internal static class CommonPsychogunPatches
             if (isChargedShotParticle)
             {
                 var projectile = __result.GetComponent<Projectile>();
-                projectile.damageType = Damage.DamageType.Psychogun;
+                projectile.damageType = Damage.DamageType.Psychogun; // downgrade to normal Psychogun damage type
+                // changes the charged shot projectile from this upgraded version into an even *more* different one
+                ChangeNormalShot.Change(__result);
             }
             return;
         }
-
+        
         // If the player fully charged the Psychogun
         Plugin.Logger.LogDebug("Patching charged shot particle for fully charged shot");
         try
