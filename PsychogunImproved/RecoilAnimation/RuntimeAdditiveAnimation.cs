@@ -7,7 +7,7 @@ using Newtonsoft.Json;
 using UnityEngine;
 using UnityEngine.Serialization;
 
-namespace PsychogunImproved.Behaviour;
+namespace PsychogunImproved.RecoilAnimation;
 
 [Serializable]
 public class RuntimeAdditiveAnimationData

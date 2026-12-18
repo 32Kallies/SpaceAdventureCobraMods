@@ -1,7 +1,7 @@
 ﻿using HarmonyLib;
 using JetBrains.Annotations;
 
-namespace PsychogunImproved.Patches;
+namespace PsychogunImproved.Fixes;
 
 [HarmonyPatch(typeof(NmiBasic), nameof(NmiBasic.TakeDamage))]
 internal static class AllowPassthroughPatchNmiBasic
@@ -26,20 +26,5 @@ internal static class AllowPassthroughPatchNmiMobile
         {
             __result = reaction;
         }
-    }
-}
-
-internal static class PassthroughPatchUtils
-{
-    public static bool TryOverrideDamageReactionResult(Damage.DamageType damageType, out Damage.Reaction reaction)
-    {
-        if (damageType != Damage.DamageType.Psychogun || !Plugin.UnchargedShotsPassThroughEnemies.Value)
-        {
-            reaction = default;
-            return false;
-        }
-
-        reaction = Damage.Reaction.PassThrough;
-        return true;
     }
 }

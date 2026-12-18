@@ -1,6 +1,6 @@
 ﻿using HarmonyLib;
 
-namespace PsychogunImproved.Patches;
+namespace PsychogunImproved.Fixes;
 
 // patches various base-game objects to allow them to be damageable by uncharged shots as well
 [HarmonyPatch]

@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿using PsychogunImproved.RecoilAnimation;
+using UnityEngine;
 
 namespace PsychogunImproved.Behaviour;
 

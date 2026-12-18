@@ -1,6 +1,6 @@
 ﻿using UnityEngine;
 
-namespace PsychogunImproved.Behaviour;
+namespace PsychogunImproved.ChargedShot;
 
 public struct ColorFrame
 {

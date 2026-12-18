@@ -4,10 +4,10 @@ using UnityEngine;
 using UnityEngine.Playables;
 using Object = UnityEngine.Object;
 
-namespace PsychogunImproved.Patches;
+namespace PsychogunImproved.Fixes;
 
 [HarmonyPatch]
-public static class FixPsychogunInCutscenesPatch
+internal static class FixPsychogunInCutscenesPatch
 {
     [HarmonyPrefix]
     [HarmonyPatch(typeof(CutscenePlayer), nameof(CutscenePlayer.Start))]

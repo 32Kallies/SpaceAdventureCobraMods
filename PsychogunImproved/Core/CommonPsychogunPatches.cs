@@ -1,33 +1,22 @@
-﻿using System.IO;
-using HarmonyLib;
+﻿using HarmonyLib;
 using PsychogunImproved.Behaviour;
+using PsychogunImproved.ChargedShot;
 using UnityEngine;
 
-namespace PsychogunImproved.Patches;
+namespace PsychogunImproved.Core;
 
 [HarmonyPatch]
-public static class PsychogunPatches
+internal static class CommonPsychogunPatches
 {
     // This value should be true when a normal psychogun shot was made
     private static bool _upgradedNormalPsychogunShotDirty = false;
 
     private static string _chargedPsychogunPrefabName;
-    
+
     [HarmonyPostfix]
     [HarmonyPatch(typeof(CobraCharacter), nameof(CobraCharacter.Start))]
-    public static void StartPostfix(CobraCharacter __instance)
+    private static void StartPostfix(CobraCharacter __instance)
     {
-        var behaviour = __instance.gameObject.AddComponent<ImprovedPsychogunBehaviour>();
-
-        var armAnimation = __instance.gameObject.AddComponent<RuntimeAdditiveAnimation>();
-        armAnimation.LoadFromJSON(
-            Path.Combine(Path.GetDirectoryName(Plugin.ModAssembly.Location),
-                "RecoilAnimation.json"),
-            __instance.transform);
-        armAnimation.transitionDuration = 0.1f;
-        
-        behaviour.animation = armAnimation;
-
         _chargedPsychogunPrefabName = __instance.dependencies.chargedShot.name;
     }
 
