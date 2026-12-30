@@ -58,8 +58,6 @@ internal static class HitEffectCreator
             }
         }
         
-        Plugin.Logger.LogWarning("BONE: " + other);
-        
         // Deepen position beyond initial contact point
         var deeperPosition = projectile.transform.position +
                              projectile.Direction.normalized * (isGuided ? _guidedShotDepth : _normalShotDepth);
@@ -117,7 +115,6 @@ internal static class HitEffectCreator
             }
         }
 
-        Plugin.Logger.LogInfo("closest bone : " + closestBone);
         return closestBone != null;
     }
 }
