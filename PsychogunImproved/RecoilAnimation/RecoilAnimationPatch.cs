@@ -16,7 +16,7 @@ internal static class RecoilAnimationPatch
         var armAnimation = __instance.gameObject.AddComponent<RuntimeAdditiveAnimation>();
         armAnimation.LoadFromJSON(
             Path.Combine(Path.GetDirectoryName(Plugin.ModAssembly.Location),
-                "RecoilAnimation.json"),
+                "Assets", "RecoilAnimation.json"),
             __instance.transform);
         armAnimation.transitionDuration = 0.1f;
 

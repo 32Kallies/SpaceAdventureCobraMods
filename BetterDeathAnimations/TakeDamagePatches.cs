@@ -50,8 +50,8 @@ public static class TakeDamagePatches
     {
         if (dmgType is Damage.DamageType.Revolver or Damage.DamageType.Melee)
             return true;
-        if (dmgType == Damage.DamageType.Psychogun)
-            return !Plugin.UnchargedPsychogunShotsDisintegrate.Value;
+        if (dmgType is Damage.DamageType.Psychogun or Damage.DamageType.GuidedPsychogun)
+            return !Plugin.SmallShotsDisintegrate.Value;
         return false;
     }
 }

@@ -5,7 +5,7 @@ using HarmonyLib;
 using JetBrains.Annotations;
 using UnityEngine;
 
-namespace CurvedShotImprovements;
+namespace PsychogunImproved.HitSphereParticle;
 
 [HarmonyPatch(typeof(GuidedProjectile))]
 [HarmonyPatch(nameof(GuidedProjectile.OnTrigger))]
@@ -71,7 +71,7 @@ public static class CurvedShotHitParticlePatch
         if (camera != null)
             particlePosition -= camera.transform.forward * TowardsCamera;
 
-        CurvedShotHitParticle.CreateParticleSystem(projectile, null, particlePosition, true);
+        PsychogunHitParticle.CreateParticleSystem(projectile, null, particlePosition, true);
 
         if (PenetrableBones.Contains(other.gameObject.name))
         {
@@ -90,7 +90,7 @@ public static class CurvedShotHitParticlePatch
         }
 
         var spawnPosition = projectile.transform.position;
-        CurvedShotHitParticle.CreateParticleSystem(projectile, null, spawnPosition, false);
+        PsychogunHitParticle.CreateParticleSystem(projectile, null, spawnPosition, false);
     }
 
     private static bool GetIsHitValid(Transform enemyParent, Vector3 point)

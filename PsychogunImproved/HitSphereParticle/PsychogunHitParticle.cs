@@ -1,9 +1,10 @@
 using UnityEngine;
+
 // ReSharper disable FieldCanBeMadeReadOnly.Local
 
-namespace CurvedShotImprovements;
+namespace PsychogunImproved.HitSphereParticle;
 
-public static class CurvedShotHitParticle
+public static class PsychogunHitParticle
 {
     private static Color _color = new(5, 4, 4, 1.00f);
     
