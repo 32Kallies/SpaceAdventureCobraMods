@@ -12,10 +12,13 @@ public static class ChangeNormalShot
     private static float _baseOffset = -2.8f;
     private static float _additionalOffsetWhileMoving = 4f;
     private static float _minVerticalControllerAimToDisableOffsetWhileMoving = 0.6f;
+    private static float _radiusMultiplier = 0.5f;
     // ReSharper restore FieldCanBeMadeReadOnly.Local
 
     public static void Change(GameObject shot)
     {
+        shot.GetComponent<SphereCollider>().radius *= _radiusMultiplier;
+        
         Renderer glowingBallMesh = shot.GetComponent<MeshRenderer>();
         glowingBallMesh.enabled = false;
         

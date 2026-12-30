@@ -8,8 +8,8 @@ public static class PsychogunHitParticle
 {
     private static Color _color = new(5, 4, 4, 1.00f);
     
-    private const float FadeOutDelay = 0.8f;
-    private const float FadeOutDuration = 0.5f;
+    private static float _fadeOutDelay = 100f;
+    private static float _fadeOutDuration = 20f;
 
     private static float _baseSize = 0.6f;
     private static float _initialSizeMultiplier = 0.4f;
@@ -19,7 +19,7 @@ public static class PsychogunHitParticle
     private static readonly int ParticleTextureProperty = Shader.PropertyToID("Texture2D_5A7AC28A");
     private static readonly int ParticleColorProperty = Shader.PropertyToID("Color_D9B06DDF");
 
-    public static void CreateParticleSystem(GuidedProjectile projectile, Transform parent, Vector3 position, bool inFront)
+    public static void CreateParticleSystem(Projectile projectile, Transform parent, Vector3 position, bool inFront)
     {
         var gameObject = new GameObject("CurveShotHitEffectParticle");
         gameObject.transform.parent = parent;
@@ -29,15 +29,16 @@ public static class PsychogunHitParticle
         ParticleSystem ps = gameObject.AddComponent<ParticleSystem>();
 
         var main = ps.main;
-        main.duration = FadeOutDelay + FadeOutDuration;
+        main.duration = _fadeOutDelay + _fadeOutDuration;
         main.loop = false;
-        main.startLifetime = FadeOutDelay + FadeOutDuration;
+        main.startLifetime = _fadeOutDelay + _fadeOutDuration;
         main.startSpeed = 0f;
         main.startSize = _baseSize;
         main.startColor = _color;
         main.maxParticles = 1;
         main.simulationSpace = ParticleSystemSimulationSpace.Local;
         main.useUnscaledTime = true;
+        main.scalingMode = ParticleSystemScalingMode.Shape;
 
         var emission = ps.emission;
         emission.enabled = true;
@@ -61,7 +62,7 @@ public static class PsychogunHitParticle
             alphaKeys =
             [
                 new GradientAlphaKey(1f, 0f),
-                new GradientAlphaKey(1f, FadeOutDelay / (FadeOutDelay + FadeOutDuration)),
+                new GradientAlphaKey(1f, _fadeOutDelay / (_fadeOutDelay + _fadeOutDuration)),
                 new GradientAlphaKey(0f, 1f)
             ]
         };
@@ -81,7 +82,17 @@ public static class PsychogunHitParticle
         ParticleSystemRenderer renderer = gameObject.GetComponent<ParticleSystemRenderer>();
         if (renderer == null) renderer = gameObject.AddComponent<ParticleSystemRenderer>();
 
-        var material = new Material(projectile.particles.GetComponent<Renderer>().sharedMaterial);
+        Material sourceMaterial;
+        if (projectile is GuidedProjectile guided)
+        {
+            sourceMaterial = guided.particles.GetComponent<Renderer>().sharedMaterial;
+        }
+        else
+        {
+            var particleRenderer = projectile.GetComponentInChildren<Renderer>();
+            sourceMaterial = particleRenderer != null ? particleRenderer.sharedMaterial : null;
+        }
+        var material = new Material(sourceMaterial);
         material.SetTexture(ParticleTextureProperty, Plugin.NewProjectileHitTexture);
         material.SetColor(ParticleColorProperty, _color);
         if (inFront) material.renderQueue = 3000; // this puts it BEHIND the UI
@@ -89,7 +100,7 @@ public static class PsychogunHitParticle
 
         ps.Play();
 
-        float destroyTime = FadeOutDelay + FadeOutDuration + 0.1f;
+        float destroyTime = _fadeOutDelay + _fadeOutDuration + 0.1f;
         Object.Destroy(gameObject, destroyTime);
         Object.Destroy(material, destroyTime);
     }
